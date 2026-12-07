@@ -1,0 +1,16 @@
+{
+  "name": "spec-archaeologist",
+  "version": "0.1.0",
+  "description": "Helps a newly arrived engineer understand a system without a specification (business rules with evidence, UML, glossary) and migrate it without breaking its rules.",
+  "author": {
+    "name": "Mauricio Vergara Cid"
+  },
+  "license": "MIT",
+  "keywords": [
+    "onboarding",
+    "business-rules",
+    "uml",
+    "migration",
+    "cognitive-debt"
+  ]
+}

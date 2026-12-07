@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 · Elección del caso</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <nav>
+    <a class="brand" href="index.html">spec-archaeologist</a>
+    <a href="index.html">Inicio</a>
+    <a href="01-analisis.html">Análisis</a>
+    <a href="02-eleccion-del-caso.html" aria-current="page">Elección del caso</a>
+    <a href="03-plan.html">Plan</a>
+    <a href="04-bitacora.html">Bitácora</a>
+  </nav>
+</header>
+<main>
+  <h1>Elección del caso</h1>
+  <p class="lede">Tres candidatos evaluados. Elegimos Atomic CRM: un CRM real, sin especificación, sin versión Angular y construido con su propio equipo de agentes de Claude Code.</p>
+
+  <h2>Opciones evaluadas</h2>
+  <div class="table"><table>
+    <thead><tr><th></th><th>Twenty CRM</th><th>RealWorld (Conduit)</th><th>Atomic CRM ✅</th></tr></thead>
+    <tbody>
+      <tr><td>Dominio</td><td>CRM</td><td>Blog (clon de Medium)</td><td><strong>CRM</strong>: contactos, empresas, negocios en kanban, tareas, notas</td></tr>
+      <tr><td>Tamaño</td><td>Cientos de miles de líneas</td><td>Muy pequeño</td><td>~31.000 líneas de app (medido)</td></tr>
+      <tr><td>Stack</td><td>React 19 + Jotai + Apollo, NestJS + GraphQL</td><td>Variable (más de 100 implementaciones)</td><td>React 19 + ra-core + shadcn, <strong>Supabase</strong></td></tr>
+      <tr><td>Licencia</td><td>AGPL (con archivos Enterprise)</td><td>MIT</td><td><strong>MIT</strong></td></tr>
+      <tr><td>Especificación previa</td><td>No</td><td>Sí (OpenAPI + E2E oficiales)</td><td>No</td></tr>
+      <tr><td>Versión Angular existente</td><td>No</td><td>Sí (varias)</td><td><strong>No</strong></td></tr>
+      <tr><td>Riesgo de que el modelo "recuerde" la solución</td><td>Bajo</td><td class="error">Alto</td><td class="ok">Bajo</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Decisión: Atomic CRM</h2>
+  <ul>
+    <li>Tiene reglas de negocio reales que un recién llegado puede romper sin darse cuenta.</li>
+    <li>No hay versión Angular: la migración es genuina y no está en los datos de entrenamiento.</li>
+    <li>Supabase se reutiliza tal cual, así que las pruebas E2E corren contra el mismo backend.</li>
+    <li><strong>Se desarrolla con su propio equipo de agentes de Claude Code</strong> (orchestrator, planner, developer, quality-reviewer, merger, documentator; planner y reviewer en Opus). Es un sistema hecho con "receta agéntica", exactamente el escenario de deuda cognitiva.</li>
+  </ul>
+  <p>RealWorld queda descartado como caso principal por contaminación de datos y pocas reglas. Twenty, por tamaño y licencia.</p>
+
+  <h2>Medición del sistema</h2>
+  <p>Commit <code>3db4d5b</code> (2 de diciembre de 2026).</p>
+  <div class="cards">
+    <div class="card"><div class="figure">30.824</div><p>líneas de la app (<code>src/components/atomic-crm</code>)</p></div>
+    <div class="card"><div class="figure">12.068</div><p>líneas del kit de administración (<code>admin/</code>)</p></div>
+    <div class="card"><div class="figure">4.367</div><p>líneas de SQL (<code>supabase/</code>)</p></div>
+    <div class="card"><div class="figure">59</div><p>archivos de prueba (unitarias y E2E)</p></div>
+  </div>
+  <div class="note"><strong>Ojo.</strong> El <code>AGENTS.md</code> del propio Atomic CRM dice "~15.000 líneas". El código creció al doble: un ejemplo concreto de documentación desalineada.</div>
+
+  <h3>Líneas por módulo (sin pruebas)</h3>
+  <div class="table"><table>
+    <thead><tr><th>Módulo</th><th class="num">Líneas</th><th>Módulo</th><th class="num">Líneas</th></tr></thead>
+    <tbody>
+      <tr><td>providers</td><td class="num">4.340</td><td>dashboard</td><td class="num">975</td></tr>
+      <tr><td>contacts</td><td class="num">3.958</td><td>dataImport</td><td class="num">964</td></tr>
+      <tr><td>misc</td><td class="num">2.632</td><td>search</td><td class="num">792</td></tr>
+      <tr><td>notes</td><td class="num">1.728</td><td>layout</td><td class="num">735</td></tr>
+      <tr><td>settings</td><td class="num">1.661</td><td>activity</td><td class="num">571</td></tr>
+      <tr class="highlight"><td><strong>deals</strong></td><td class="num">1.623</td><td>root</td><td class="num">519</td></tr>
+      <tr><td>companies</td><td class="num">1.335</td><td>login</td><td class="num">516</td></tr>
+      <tr class="highlight"><td><strong>tasks</strong></td><td class="num">1.008</td><td>sales / tags</td><td class="num">413 / 345</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Alcance de la migración</h2>
+  <p>No se migra todo. Orden por valor y riesgo:</p>
+  <ol>
+    <li><strong>tasks</strong> (1.008 líneas): piloto para medir el costo por línea y ajustar el método.</li>
+    <li><strong>deals</strong> (1.623): kanban con etapas, el mejor caso de reglas de negocio y diagrama de estados.</li>
+    <li><strong>contacts</strong> (3.958): el módulo central; solo si el costo medido en 1 y 2 lo justifica.</li>
+  </ol>
+  <p>Los componentes genéricos de <code>admin/</code> y <code>ui/</code> se reemplazan por equivalentes Angular a medida que cada módulo los necesite.</p>
+
+  <h2>Cómo se trabaja el caso</h2>
+  <p>Como lo haría cualquier usuario: Atomic CRM clonado en un repositorio aparte (<code>atomic-crm-migration</code>, rama <code>angular-migration</code>, commit <code>3db4d5b</code>) y el plugin instalado con <code>npx spec-archaeologist init --tool claude --reference src,supabase --output archaeology --target apps/angular --language es</code>.</p>
+  <div class="note"><strong>Convivencia con sus propios agentes.</strong> Atomic CRM ya trae <code>CLAUDE.md</code>, <code>AGENTS.md</code>, 7 agentes, 18 skills y 30 hooks en <code>.claude/</code>. El instalador agregó lo nuestro sin borrar ni duplicar nada. Es un escenario realista: cada vez más repositorios llegan con su propia configuración de agentes, y el plugin tiene que convivir con ella.</div>
+</main>
+<footer>spec-archaeologist · <a href="01-analisis.html">← Análisis</a> · <a href="03-plan.html">Siguiente: plan →</a></footer>
+</body>
+</html>

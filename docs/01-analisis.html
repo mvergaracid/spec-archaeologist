@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 · Análisis: deuda cognitiva y agentes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <nav>
+    <a class="brand" href="index.html">spec-archaeologist</a>
+    <a href="index.html">Inicio</a>
+    <a href="01-analisis.html" aria-current="page">Análisis</a>
+    <a href="02-eleccion-del-caso.html">Elección del caso</a>
+    <a href="03-plan.html">Plan</a>
+    <a href="04-bitacora.html">Bitácora</a>
+  </nav>
+</header>
+<main>
+  <h1>Deuda cognitiva y agentes</h1>
+  <p class="lede">Por qué un sistema construido con agentes es difícil de heredar, y cómo lo atacamos.</p>
+
+  <h2>El problema</h2>
+  <p>La <strong>deuda cognitiva</strong> (o <em>comprehension debt</em>) es la distancia entre el código que existe y lo que el equipo realmente entiende de él. El concepto se atribuye a Margaret-Anne Storey (febrero de 2026); Addy Osmani la describe como la brecha creciente entre cuánto código hay y cuánto entiende un humano.</p>
+  <p>Golpea con más fuerza en el desarrollo con agentes:</p>
+  <ul>
+    <li>Las especificaciones existen, pero <strong>se desalinean del código</strong>: cada iteración del agente agrega reglas implícitas que nunca vuelven a la especificación.</li>
+    <li><strong>Nadie es dueño del conocimiento</strong>: el agente escribió el código y los humanos aprobaron los cambios.</li>
+    <li>Las reglas de negocio quedan repartidas entre validaciones, guards, estados, triggers y consultas.</li>
+  </ul>
+
+  <h2>El caso que atacamos</h2>
+  <p>Un <strong>ingeniero recién llegado</strong> recibe un sistema que no conoce, hecho en buena parte por agentes, y la misión de <strong>migrarlo de React a Angular sin romper nada</strong>. La deuda cognitiva es la suya: tiene que entender antes de tocar y necesita una red de seguridad mientras migra.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Fase 1 · Entender</h3>
+      <p>Mapa de módulos, glosario, catálogo de reglas con evidencia <code>archivo:línea</code>, diagramas UML y pruebas que fijan el comportamiento actual.</p>
+    </div>
+    <div class="card">
+      <h3>Fase 2 · Migrar sin romper</h3>
+      <p>Antes de cada parte, qué reglas toca; después, comprobar que se mantienen.</p>
+    </div>
+  </div>
+
+  <h2>Qué dice la investigación (2026)</h2>
+  <div class="table"><table>
+    <thead><tr><th>Trabajo</th><th>Idea que tomamos</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/html/2609.22719">From Code to Requirements</a> (arXiv 2609.22719)</td><td>7 agentes especializados extraen reglas de negocio. <strong>Análisis estático donde se pueda, LLM solo para sintetizar.</strong></td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/2605.17535">AgentModernize</a> (arXiv 2605.17535)</td><td>Reglas <strong>explícitas e implícitas</strong> con <strong>nivel de confianza</strong>, guardadas en un grafo revisable. Mide equivalencia de comportamiento.</td></tr>
+      <tr><td><a href="https://aclanthology.org/2026.acl-industry.4.pdf">ACL 2026 industry</a> (COBOL/PL/I)</td><td>Salida del LLM en <strong>JSON con esquema fijo</strong>: reglas, excepciones, matriz CRUD.</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/2601.13007">ArchAgent</a> (arXiv 2601.13007)</td><td>Recuperación de arquitectura en sistemas legados con LLM.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><strong>Hueco que ocupamos.</strong> Ninguno de estos trabajos genera UML ni usa las reglas extraídas como red de seguridad durante una migración real de frontend, con el costo medido.</div>
+
+  <h2>Estado del arte en Claude Code que usamos</h2>
+  <div class="table"><table>
+    <thead><tr><th>Componente</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td>Subagentes con modelo por tarea</td><td>Haiku para lo mecánico, Sonnet para extraer, <strong>Opus para verificar</strong>.</td></tr>
+      <tr><td>Skills (<code>SKILL.md</code>)</td><td>Procedimientos reutilizables: onboarding, extracción, UML, impacto, verificación.</td></tr>
+      <tr><td>Hooks</td><td>Garantías deterministas: solo lectura sobre el código de referencia, validar salidas, registrar costos.</td></tr>
+      <tr><td>Plugin</td><td>Empaquetar todo para instalarlo en cualquier repositorio.</td></tr>
+      <tr><td>MCP</td><td>Exponer el catálogo de reglas para que otros agentes lo consulten.</td></tr>
+      <tr><td>Ejecución sin interfaz (<code>-p --output-format json</code>)</td><td>CI y medición de tokens y costo por ejecución.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Fuentes</h2>
+  <ul>
+    <li><a href="https://www.oreilly.com/radar/comprehension-debt-the-hidden-cost-of-ai-generated-code/">Comprehension Debt (O'Reilly)</a></li>
+    <li><a href="https://www.qodo.ai/glossary/what-is-cognitive-debt/">What Is Cognitive Debt (Qodo)</a></li>
+    <li><a href="https://blakecrosley.com/blog/cognitive-debt-agents">Your Agent Writes Faster Than You Can Read</a></li>
+    <li><a href="https://amux.io/guides/cognitive-debt-ai-coding/">Cognitive Debt and AI coding tools (amux)</a></li>
+    <li><a href="https://alexop.dev/posts/understanding-claude-code-full-stack/">Claude Code: MCP, Skills, Subagents, Hooks &amp; Plugins (alexop.dev)</a></li>
+  </ul>
+</main>
+<footer>spec-archaeologist · <a href="02-eleccion-del-caso.html">Siguiente: elección del caso →</a></footer>
+</body>
+</html>

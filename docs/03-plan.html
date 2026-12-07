@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03 · Plan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <nav>
+    <a class="brand" href="index.html">spec-archaeologist</a>
+    <a href="index.html">Inicio</a>
+    <a href="01-analisis.html">Análisis</a>
+    <a href="02-eleccion-del-caso.html">Elección del caso</a>
+    <a href="03-plan.html" aria-current="page">Plan</a>
+    <a href="04-bitacora.html">Bitácora</a>
+  </nav>
+</header>
+<main>
+  <h1>Plan</h1>
+  <p class="lede">Cómo trabaja el plugin, qué medimos y en qué orden lo construimos.</p>
+
+  <blockquote><p>Soy un ingeniero recién llegado. Me entregan Atomic CRM, que no conozco y que fue construido en buena parte por agentes, y me piden migrar su frontend de React a Angular sin romper nada.</p></blockquote>
+
+  <h2>Flujo</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+flowchart LR
+  subgraph F1["Fase 1 · Entender"]
+    C["cartographer<br/>(Haiku)<br/>mapa y glosario"] --> A["archaeologist<br/>(Sonnet)<br/>reglas con evidencia"]
+    A --> V["verifier<br/>(Opus)<br/>descarta sin evidencia"]
+    V --> D["diagrammer<br/>(Sonnet)<br/>UML"]
+    V --> P["pruebas que fijan<br/>el comportamiento React"]
+  end
+  subgraph F2["Fase 2 · Migrar sin romper (por módulo)"]
+    I["impact:<br/>¿qué reglas toca?"] --> PL["plan (Opus)"]
+    PL --> IM["implementación<br/>Angular (Haiku)"]
+    IM --> T["pruebas de las<br/>reglas en Angular"]
+    T -->|falla| IM
+    T -->|pasa| M["matriz regla →<br/>React → Angular → prueba"]
+  end
+  D --> I
+  P --> T
+    </pre>
+  </div>
+
+  <h2>Componentes del plugin</h2>
+  <div class="table"><table>
+    <thead><tr><th>Componente</th><th>Archivo</th><th>Función</th></tr></thead>
+    <tbody>
+      <tr><td>Subagente <code>cartographer</code> (Haiku)</td><td><code>agents/cartographer.md</code></td><td>Mapa de módulos, rutas, recursos y glosario</td></tr>
+      <tr><td>Subagente <code>archaeologist</code> (Sonnet)</td><td><code>agents/archaeologist.md</code></td><td>Extrae reglas explícitas e implícitas con evidencia</td></tr>
+      <tr><td>Subagente <code>verifier</code> (Opus)</td><td><code>agents/verifier.md</code></td><td>Revisa con ojo crítico las reglas y los módulos migrados</td></tr>
+      <tr><td>Subagente <code>diagrammer</code> (Sonnet)</td><td><code>agents/diagrammer.md</code></td><td>UML en Mermaid a partir del catálogo</td></tr>
+      <tr><td>Skill <code>onboarding</code></td><td><code>skills/onboarding/</code></td><td>Coordina la fase 1</td></tr>
+      <tr><td>Skill <code>extract-rules</code></td><td><code>skills/extract-rules/</code></td><td>Procedimiento y formato de las reglas</td></tr>
+      <tr><td>Skill <code>generate-uml</code></td><td><code>skills/generate-uml/</code></td><td>Qué diagramas y cómo</td></tr>
+      <tr><td>Skill <code>impact</code></td><td><code>skills/impact/</code></td><td>Reglas afectadas por un cambio o módulo</td></tr>
+      <tr><td>Skill <code>verify-migration</code></td><td><code>skills/verify-migration/</code></td><td>Matriz de trazabilidad y veredicto</td></tr>
+      <tr><td>Hook <code>protect-reference</code></td><td><code>hooks/scripts/</code></td><td>Impide modificar el código de referencia</td></tr>
+      <tr><td>Hook <code>validate-outputs</code></td><td><code>hooks/scripts/</code></td><td>Valida <code>rules.json</code> y los diagramas al escribirlos</td></tr>
+      <tr><td>Hook <code>require-evidence</code></td><td><code>hooks/scripts/</code></td><td>No deja terminar con reglas sin evidencia</td></tr>
+      <tr><td>Hook <code>log-costs</code></td><td><code>hooks/scripts/</code></td><td>Tokens por subagente y modelo (solo Claude Code)</td></tr>
+      <tr><td>Adaptador</td><td><code>hooks/scripts/lib.mjs</code></td><td>Normaliza lo que envía cada herramienta y bloquea con el mecanismo de cada una</td></tr>
+      <tr><td>Configuración</td><td><code>.spec-archaeologist.json</code></td><td>Código de referencia, carpeta de salida, destino de la migración y métricas</td></tr>
+      <tr><td>Instalador</td><td><code>bin/cli.mjs</code></td><td><code>npx spec-archaeologist init --tool claude|copilot</code></td></tr>
+      <tr><td>Costos</td><td><code>bin/costs.mjs</code></td><td><code>npx spec-archaeologist costs</code>: tokens y USD por etiqueta, agente y modelo</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Distribución: Claude Code y GitHub Copilot</h2>
+  <p>Una sola fuente (<code>plugin/</code>) y un instalador que la escribe en el formato de cada herramienta. Cada persona usa su propia suscripción, y como las instrucciones son las mismas, la comparación de costos es justa.</p>
+  <pre><code>npx spec-archaeologist init --tool claude  --reference apps/web-react --output docs/archaeology --target apps/web-angular
+npx spec-archaeologist init --tool copilot --reference apps/web-react --output docs/archaeology --target apps/web-angular</code></pre>
+  <div class="table"><table>
+    <thead><tr><th>Pieza</th><th>Claude Code</th><th>GitHub Copilot</th></tr></thead>
+    <tbody>
+      <tr><td>Configuración</td><td colspan="2"><code>.spec-archaeologist.json</code> (común)</td></tr>
+      <tr><td>Scripts de hooks</td><td colspan="2"><code>.spec-archaeologist/hooks/*.mjs</code> (los mismos scripts)</td></tr>
+      <tr><td>Skills</td><td><code>.claude/skills/</code></td><td><code>.github/skills/</code> (mismo <code>SKILL.md</code>)</td></tr>
+      <tr><td>Agentes</td><td><code>.claude/agents/*.md</code></td><td><code>.github/agents/*.agent.md</code> (herramientas traducidas: <code>read</code>, <code>search</code>, <code>execute</code>, <code>edit</code>)</td></tr>
+      <tr><td>Registro de hooks</td><td><code>.claude/settings.json</code> (se fusiona, sin duplicar)</td><td><code>.github/hooks/spec-archaeologist.json</code> (<code>version: 1</code>)</td></tr>
+      <tr><td>Bloqueo</td><td>Código de salida 2 y motivo en stderr</td><td><code>permissionDecision: "deny"</code> en stdout</td></tr>
+      <tr><td>Modelo por agente</td><td><code>haiku</code> / <code>sonnet</code> / <code>opus</code></td><td>Opción <code>--models</code>; si no se indica, el modelo por defecto</td></tr>
+      <tr><td>Costo</td><td>Tokens por subagente (hook) y USD (modo sin interfaz)</td><td>Premium requests</td></tr>
+    </tbody>
+  </table></div>
+  <p>En Claude Code también se puede instalar como plugin, sin npm: <code>/plugin marketplace add mvergaracid/spec-archaeologist</code>.</p>
+  <div class="note"><strong>Pendiente de verificar en Copilot.</strong> La documentación oficial no confirma: el formato del campo <code>model</code> en los agentes, los nombres exactos de sus herramientas (el adaptador las reconoce por patrón), si una salida con código 2 bloquea en <code>postToolUse</code> y <code>agentStop</code>, y si Copilot entrega una transcripción con tokens. Se confirmará en la primera ejecución con Copilot.</div>
+
+  <h2>Pendiente: CLI con el Claude Agent SDK</h2>
+  <p><strong>TODO.</strong> Un comando que ejecute el onboarding sin Claude Code ni Copilot, por ejemplo <code>npx spec-archaeologist onboarding --modulos tasks</code>, construido con <code>@anthropic-ai/claude-agent-sdk</code> (subagentes, hooks y el mismo plugin). Serviría para CI. Requiere una clave de la API de Anthropic y cobra por token, así que no usa los créditos de Copilot. No forma parte del alcance actual.</p>
+
+  <h2>Métricas</h2>
+  <div class="table"><table>
+    <thead><tr><th>Métrica</th><th>Cómo se mide</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Comprensión antes y después</strong></td><td>Cuestionario generado a partir de las reglas, respondido sin ayuda antes y después del onboarding</td></tr>
+      <tr><td>Reglas preservadas</td><td>% de reglas con prueba aprobada en Angular</td></tr>
+      <tr><td>Errores introducidos detectados</td><td>Fallas metidas a propósito en Angular que las pruebas de reglas atrapan</td></tr>
+      <tr><td>Precisión del arqueólogo</td><td>Revisión manual de una muestra de 30 reglas</td></tr>
+      <tr><td>Tokens y USD</td><td><code>scripts/measure.sh</code> (salida JSON del modo sin interfaz) y el hook por subagente, resumidos con <code>npx spec-archaeologist costs</code></td></tr>
+      <tr><td>Comparación con Copilot</td><td>Mismas instrucciones (<code>AGENTS.md</code>, skills); se registran las premium requests y su multiplicador vigente</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><strong>Comparación justa.</strong> Copilot cobra por <em>premium requests</em> con un multiplicador por modelo, no por tokens. Por eso se compara en USD por unidad de resultado: por regla, por módulo migrado y por prueba aprobada.</div>
+
+  <h2>Dos roles: constructor y usuario</h2>
+  <div class="table"><table>
+    <thead><tr><th></th><th>Constructor del plugin</th><th>Usuario del plugin</th></tr></thead>
+    <tbody>
+      <tr><td>Dónde</td><td>Repositorio <code>spec-archaeologist</code></td><td>Repositorio <code>atomic-crm-migration</code>, instalado con <code>npx</code></td></tr>
+      <tr><td>Qué hace</td><td>Diseña agentes, skills y hooks; corrige cuando algo falla</td><td>Ejecuta el onboarding, lee los resultados y migra</td></tr>
+      <tr><td>Fases</td><td>1 y 6</td><td>2 a 5</td></tr>
+      <tr><td>Costo</td><td>Etiqueta <code>development</code></td><td>Etiqueta <code>measurement</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><strong>Regla para no contaminar la medición.</strong> Como usuario, lo que aprendes leyendo los resultados del onboarding es válido: es lo que se mide. Lo que aprendas leyendo directamente el código de Atomic CRM ensucia la comparación del cuestionario. Si hay que depurar el plugin mirando ese código, lo hace el constructor y reporta solo lo del plugin.</div>
+
+  <h2>Fases</h2>
+  <div class="table"><table>
+    <thead><tr><th>Fase</th><th>Entregable</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Base portable</td><td>Configuración, adaptador de hooks para Claude Code y Copilot, instalador npm y pruebas automáticas</td></tr>
+      <tr><td>2 · Preparación</td><td>Atomic CRM funcionando con Supabase local; medición de costos; cuestionario inicial</td></tr>
+      <tr><td>3 · Onboarding</td><td>Mapa, glosario, reglas, UML y pruebas de caracterización; cuestionario final</td></tr>
+      <tr><td>4 · Piloto de migración</td><td>Esqueleto Angular y módulo <strong>tasks</strong>, con el costo medido antes de seguir</td></tr>
+      <tr><td>5 · Migración de deals</td><td>Módulo <strong>deals</strong> (kanban, etapas) y errores introducidos a propósito</td></tr>
+      <tr><td>6 · Comparación y cierre</td><td>Misma ejecución con Copilot; publicación en npm; README con matriz de reglas, costos y diagramas; artículo</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Estado</h2>
+  <ul class="check">
+    <li class="done">Análisis y elección del caso</li>
+    <li class="done">Atomic CRM como submódulo fijado</li>
+    <li class="done">Estructura del plugin (v0)</li>
+    <li class="done">Configuración por proyecto y adaptador de hooks para Claude Code y Copilot</li>
+    <li class="done">Instalador <code>npx spec-archaeologist init</code> y 14 pruebas automáticas (<code>npm test</code>)</li>
+    <li>Verificar en Copilot lo que la documentación no confirma</li>
+    <li class="done">Atomic CRM funcionando con Supabase local (React en el puerto 5173, API en 54321)</li>
+    <li class="done">Caso de estudio movido a un repositorio aparte e instalado con <code>npx</code>, como un usuario real</li>
+    <li class="done">Comando <code>costs</code>, etiquetas <code>development</code>/<code>measurement</code> y skills sin supuestos de stack</li>
+    <li class="done">Todo el código en inglés: identificadores, archivos, configuración, agentes, skills, CLI y pruebas (18 pruebas)</li>
+    <li class="done">Precios por modelo para calcular USD (<code>plugin/pricing.json</code>)</li>
+    <li class="done">Cuestionario inicial respondido (<code>atomic-crm-migration/archaeology/questionnaire-before.json</code>)</li>
+    <li class="done">Primera ejecución del onboarding (módulo tasks), etiqueta <code>development</code>: 21 reglas, USD 3,89, 12 minutos</li>
+    <li class="done">Cuestionario final del módulo tasks: 3 correctas, 5 parciales, 2 incorrectas (<code>understanding-tasks.html</code>)</li>
+    <li class="done">Onboarding del módulo deals: 88 reglas (72 confirmadas, 16 ajustadas), USD 10,23 en dos corridas</li>
+    <li class="done">Cuestionario final del módulo deals: 5 correctas, 4 parciales, 1 incorrecta (<code>understanding-deals.html</code>)</li>
+    <li class="done">Piezas de migración: skill <code>migrate</code>, agentes <code>rule-tester</code>, <code>migration-planner</code> y <code>migration-implementer</code>, matriz validada por hook e instalador que no pisa archivos ajenos (23 pruebas)</li>
+    <li>Fase 4 · Piloto de migración: esqueleto Angular 22 y módulo tasks</li>
+  </ul>
+</main>
+<footer>spec-archaeologist · <a href="02-eleccion-del-caso.html">← Elección del caso</a></footer>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  // Straight lines in every diagram (Mermaid 11 also applies flowchart.curve to class and state diagrams).
+  mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", flowchart: { curve: "linear" } });
+</script>
+</body>
+</html>

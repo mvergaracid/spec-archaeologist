@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 · Bitácora</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <nav>
+    <a class="brand" href="index.html">spec-archaeologist</a>
+    <a href="index.html">Inicio</a>
+    <a href="01-analisis.html">Análisis</a>
+    <a href="02-eleccion-del-caso.html">Elección del caso</a>
+    <a href="03-plan.html">Plan</a>
+    <a href="04-bitacora.html" aria-current="page">Bitácora</a>
+  </nav>
+</header>
+<main>
+  <h1>Bitácora</h1>
+  <p class="lede">Las decisiones del proyecto en orden, con su motivo. Cada entrada responde "qué cambió y por qué"; juntas cuentan cómo se construyó la herramienta y son la base de la presentación final.</p>
+
+  <h2>Fase 1 · Base portable</h2>
+  <div class="table"><table>
+    <thead><tr><th>Decisión</th><th>Motivo</th></tr></thead>
+    <tbody>
+      <tr><td>El problema es la <strong>deuda de comprensión</strong> del recién llegado, no solo la falta de especificación</td><td>Un sistema construido por agentes funciona, pero nadie del equipo nuevo sabe por qué. La migración a Angular es donde esa deuda se cobra.</td></tr>
+      <tr><td>Caso real: Atomic CRM en vez de Twenty o RealWorld</td><td>Twenty es demasiado grande para medir con precisión; RealWorld no tiene reglas de negocio interesantes. Atomic CRM tiene ~31 mil líneas, reglas en la base de datos y pruebas.</td></tr>
+      <tr><td>Cuatro subagentes con modelos distintos (Haiku, Sonnet, Opus, Sonnet)</td><td>El modelo caro solo donde se juzga (verificar); el barato donde se recorre (mapear). Así el costo es una decisión de diseño medible.</td></tr>
+      <tr><td>Hooks que <strong>obligan</strong> en vez de instrucciones que piden</td><td>Una regla sin evidencia <code>archivo:línea</code> no se acepta; el código original no se puede tocar. Un prompt se puede ignorar; un hook no.</td></tr>
+      <tr><td>Una sola fuente para Claude Code y GitHub Copilot, con un instalador npm</td><td>La mayoría de los equipos usa Copilot. Un adaptador traduce las entradas de los hooks de ambas herramientas, y las pruebas lo cubren con los dos formatos.</td></tr>
+      <tr><td>Documentos para personas en HTML; UML con líneas rectas</td><td>El HTML se lee mejor que el Markdown fuera de GitHub, y las líneas rectas no se deforman al mover cajas.</td></tr>
+      <tr><td>CLI con el Claude Agent SDK queda como pendiente declarado</td><td>Primero demostrar valor dentro de las herramientas que la gente ya usa.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Fase 2 · Preparación</h2>
+  <div class="table"><table>
+    <thead><tr><th>Decisión</th><th>Motivo</th></tr></thead>
+    <tbody>
+      <tr><td>Cuestionario inicial respondido <strong>antes</strong> de abrir la aplicación</td><td>Si se explora primero, la línea base queda sesgada y no se puede medir lo que aporta el onboarding.</td></tr>
+      <tr><td>Hallazgo: 3 de 7 respuestas describen cómo <em>debería</em> funcionar un sistema, no cómo funciona este</td><td>Es la trampa típica del recién llegado: suponer que el sistema sigue las buenas prácticas que uno conoce. Justifica extraer reglas con evidencia.</td></tr>
+      <tr><td>Separar los roles de <strong>constructor</strong> y <strong>usuario</strong></td><td>Lo que el constructor ve al depurar no debe contaminar la medición del usuario.</td></tr>
+      <tr><td>Etiquetar el costo como <code>development</code> o <code>measurement</code></td><td>Cuánto cuesta construir la herramienta y cuánto cuesta usarla son dos números distintos; ambos interesan.</td></tr>
+      <tr><td>El caso de estudio sale del repositorio del plugin y se instala con <code>npx</code></td><td>Con <code>--plugin-dir</code> no se probaba lo que la gente realmente instala. Ahora el caso demuestra el producto tal como se publica.</td></tr>
+      <tr><td>Hallazgo: Atomic CRM ya trae 7 agentes, 18 skills y 30 hooks propios</td><td>El instalador tuvo que convivir con ellos sin borrar ni duplicar nada. Se comprobó que sus ajustes quedaron idénticos, salvo los hooks agregados.</td></tr>
+      <tr><td>Sin valores por defecto que supongan una estructura (<code>targets/</code>, <code>output/</code>)</td><td>Si no se indica la referencia, el instalador avisa y el onboarding la propone a partir del repositorio.</td></tr>
+      <tr><td><code>verify-migration</code> descubre cómo se prueba el repositorio</td><td>No todos los proyectos tienen pruebas de punta a punta ni usan JavaScript. Primero se averigua qué hay; si falta algo, se propone y se pide confirmación.</td></tr>
+      <tr><td>Comando <code>npx spec-archaeologist costs</code></td><td>El usuario final también tiene que poder ver cuánto lleva gastado, no solo nosotros.</td></tr>
+      <tr><td><strong>Todo el código en inglés</strong>: identificadores, archivos, claves de configuración, agentes, skills, mensajes del CLI y pruebas</td><td>Es un proyecto público y un paquete npm: el inglés lo hace legible para cualquier equipo. Los documentos que genera el plugin siguen el idioma configurado (<code>language</code>), así un equipo hispanohablante recibe su onboarding en español.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Fase 3 · Onboarding (primera ejecución, módulo tasks)</h2>
+  <div class="cards">
+    <div class="card"><div class="figure">21</div><p>reglas con evidencia: 18 explícitas, 3 implícitas; 7 viven en la base de datos</p></div>
+    <div class="card"><div class="figure">10</div><p>reglas ajustadas por el verificador (Opus) y 11 confirmadas; ninguna descartada</p></div>
+    <div class="card"><div class="figure">USD 3,89</div><p>costo total informado por Claude Code; los hooks estiman USD 3,55</p></div>
+    <div class="card"><div class="figure">12 min</div><p>de principio a fin, sin intervención</p></div>
+  </div>
+  <div class="table"><table>
+    <thead><tr><th>Hallazgo</th><th>Qué se hizo</th></tr></thead>
+    <tbody>
+      <tr><td>El verificador corrigió casi la mitad de las reglas (10 de 21)</td><td>Confirma que vale pagar Opus solo en la verificación: el arqueólogo (Sonnet) costó USD 0,19 y el verificador USD 1,22, pero sin él la mitad del catálogo tendría matices erróneos.</td></tr>
+      <tr><td>El agente principal (Opus) fue el más caro: USD 1,90</td><td>Coordinar y escribir el resumen cuesta más que extraer reglas. Candidato a optimizar en la fase de medición: delegar la escritura del HTML a un subagente Sonnet.</td></tr>
+      <tr><td>Falso positivo del hook: un heredoc con HTML que mencionaba <code>src/</code> se tomó como escritura en la referencia</td><td>El hook ahora ignora el cuerpo de los heredocs; prueba nueva.</td></tr>
+      <tr><td>El cartógrafo no tenía la herramienta <code>Write</code> y escribía por terminal</td><td>Se le agregó <code>Write</code>.</td></tr>
+      <tr><td>El onboarding intentó <code>npx spec-archaeologist costs</code>, que aún no está publicado</td><td>La skill ahora cae a leer <code>costs.jsonl</code> si el comando no está disponible.</td></tr>
+      <tr><td>Sin un log en vivo no se sabía si el agente avanzaba</td><td><code>scripts/progress.mjs</code>: una línea por paso, con tiempo y agente.</td></tr>
+      <tr><td>La diferencia entre USD 3,89 y 3,55</td><td>Se explica por los supuestos de precio de escritura en caché (<code>pricing.json</code>). Para publicar se usará el costo que informa Claude Code.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Comprensión antes y después (módulo tasks)</h3>
+  <div class="table"><table>
+    <thead><tr><th>Hallazgo</th><th>Qué se hizo</th></tr></thead>
+    <tbody>
+      <tr><td>Cuestionario final: 3 correctas, 5 parciales y 2 incorrectas; ninguna sin responder (antes, 3)</td><td>Guardado en <code>questionnaire-after.json</code> y comparado en <code>understanding.html</code>.</td></tr>
+      <tr><td>Corrigió el error más peligroso: «solo un rol superior puede editar» (seguro e incorrecto) pasó a «cualquier usuario, no hay roles»</td><td>Es el tipo de suposición que rompe una migración: la nueva app agregaría restricciones que el sistema no tiene.</td></tr>
+      <tr><td>Retroceso: se confundió «vencida» (<code>due_date</code>) con «completada» (<code>done_date</code>), aunque ambas reglas estaban en el resumen</td><td>La skill pide ahora poner lado a lado las reglas fáciles de confundir.</td></tr>
+      <tr><td>Se pasaron por alto los matices contraintuitivos (posponer desde ahora, búsqueda sin filtro por responsable, fusión de contactos)</td><td>El resumen tendrá una sección de <strong>sorpresas</strong>: «supondrías X; aquí es Y».</td></tr>
+      <tr><td>La seguridad subió más que el acierto: 9 de 10 «bastante seguro», solo 3 del todo correctas</td><td>Un resumen da sensación de dominio. Es un argumento para verificar con pruebas, no solo con lectura, antes de migrar.</td></tr>
+      <tr><td>Vista dividida para responder con el resumen al lado (<code>review.html</code>)</td><td>Incorporada a la skill para cualquier usuario.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note"><strong>Para la presentación final.</strong> Cada fase agrega su tabla aquí. Junto con las métricas (<code>costs</code>), los cuestionarios y los diagramas generados, esta bitácora es el guion: problema → decisiones → resultados medidos.</div>
+  <h2>Fase 3 · Onboarding del módulo deals (preparación)</h2>
+  <div class="table"><table>
+    <thead><tr><th>Hallazgo</th><th>Qué se hizo</th></tr></thead>
+    <tbody>
+      <tr><td>La skill no estaba pensada para avanzar módulo a módulo: con deals iba a rehacer el mapa, volver a verificar con Opus las reglas de tasks y escribir encima del cuestionario y la comparación de tasks</td><td>Ahora el onboarding es incremental. El cartógrafo solo agrega o profundiza los módulos pedidos, y el verificador revisa solo las reglas que aún no tienen <code>verification</code>. El resumen cubre todos los módulos del catálogo, y cada módulo tiene sus propios archivos <code>questionnaire-&lt;módulo&gt;.html</code>, <code>questionnaire-after-&lt;módulo&gt;.json</code> y <code>understanding-&lt;módulo&gt;.html</code>. Los archivos de tasks se renombraron con ese esquema.</td></tr>
+      <tr><td>Al reinstalar con <code>npx … init</code>, las skills que ya existían no se actualizaban, y <code>--force</code> habría sobrescrito la configuración del usuario</td><td><code>init --force</code> ahora actualiza el plugin y conserva <code>.spec-archaeologist.json</code>. El mensaje final muestra la configuración que quedó guardada, y si se saltó algún archivo, sugiere usar <code>--force</code>. Hay una prueba nueva (20 en total).</td></tr>
+      <tr><td><code>scripts/measure.sh</code> fallaba al lanzarse desde el repositorio del plugin: buscaba <code>progress.mjs</code> dentro del workspace</td><td>La ruta del script ahora se resuelve antes de cambiar de carpeta, y el script avisa si no encuentra <code>progress.mjs</code>. La ejecución fallida no alcanzó a gastar ni a escribir nada.</td></tr>
+      <tr><td>Primera corrida de deals: mapa y 88 reglas (4 veces las de tasks); se cortó por el límite de 5 horas del plan Pro durante la verificación, después de USD 3,84. El registro igual decía <code>success</code></td><td>El verificador no podía escribir y devolvía todos sus veredictos juntos al final, así que el corte borró todo su trabajo de Opus. Ahora verifica en lotes de hasta 25 reglas y escribe cada veredicto en <code>rules.json</code> apenas lo tiene. La skill retoma desde lo que ya está en disco: se salta el mapa y las reglas existentes y verifica solo las que siguen en <code>pending</code>.</td></tr>
+      <tr><td>Segunda corrida (retomando): verificó las 88 reglas en 4 lotes y generó el UML, el resumen y <code>questionnaire-deals.html</code>. Costó USD 6,39 en 15 minutos, el 44 % de la ventana de 5 horas y el 3 % de la cuota semanal del plan Pro</td><td>Deals completo: USD 10,23 en total, de los cuales USD 3,84 fueron de la corrida cortada. El verificador confirmó 72 reglas y ajustó 16 (18 %); en tasks había ajustado 10 de 21 (48 %). Con un catálogo de este tamaño, Opus en la verificación es lo que más pesa: para un módulo grande, un onboarding usa casi la mitad de una ventana de 5 horas.</td></tr>
+      <tr><td>El agente ejecutó <code>npx --no-install spec-archaeologist costs</code>, que no coincidía con el permiso <code>npx spec-archaeologist</code>, así que el costo se leyó de <code>costs.jsonl</code></td><td>Se permite también la variante <code>--no-install</code> en <code>scripts/measure.sh</code>.</td></tr>
+      <tr><td>Cuestionario final de deals: 5 correctas, 4 parciales y 1 incorrecta (en tasks: 3, 5 y 2). De 9 respuestas «bastante seguro», 5 fueron correctas (en tasks, 3). Las tres respuestas que dependían de una sorpresa del resumen fueron correctas</td><td>La sección de sorpresas funciona. Tres parciales contestan solo la mitad de una pregunta doble. La pregunta «qué calcula la base y qué el frontend» falló en los dos módulos, y la empresa obligatoria solo en el formulario fue el par confundible de deals. El resumen ahora incluye una tabla «quién calcula qué» que marca las restricciones que existen en una sola capa. Detalle en <code>atomic-crm-migration/archaeology/understanding-deals.html</code>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Fase 4 · Piloto de migración (preparación)</h2>
+  <div class="table"><table>
+    <thead><tr><th>Hallazgo</th><th>Qué se hizo</th></tr></thead>
+    <tbody>
+      <tr><td>El plugin solo cubría «entender»: tenía <code>impact</code> y <code>verify-migration</code>, pero nadie escribía pruebas, planificaba ni implementaba la migración</td><td>Se agregaron la skill <code>migrate</code> y tres agentes: <code>rule-tester</code> (Sonnet) escribe una prueba por regla y la hace pasar sobre React antes de tocar nada; <code>migration-planner</code> (Opus) escribe un plan por pasos, cada uno atado a sus reglas; <code>migration-implementer</code> (Haiku) implementa paso a paso sin tocar las pruebas. Al final, el verificador llena la matriz de trazabilidad.</td></tr>
+      <tr><td>Las mismas pruebas tienen que juzgar las dos versiones</td><td>El tester prefiere pruebas de base de datos y e2e que buscan por rol y nombre accesible, con la URL base en una variable. El planificador conserva rutas, textos y nombres accesibles. En Atomic CRM, Playwright ya acepta <code>PLAYWRIGHT_BASE_URL</code>.</td></tr>
+      <tr><td>Una regla podía quedar «preservada» solo con la palabra del agente</td><td>El hook <code>validate-outputs</code> ahora valida <code>traceability.json</code>: no acepta <code>preserved</code> sin una prueba, ni IDs que no estén en <code>rules.json</code>, ni <code>broken</code>/<code>untested</code> sin motivo. También valida los pasos de <code>plan.json</code>. Son 2 pruebas nuevas.</td></tr>
+      <tr><td><strong>Incidente:</strong> al reinstalar con <code>init --force</code>, el agente nuevo <code>planner.md</code> sobrescribió el <code>planner</code> propio de Atomic CRM, que trae su propio equipo de agentes</td><td>Se restauró con git. Los agentes nuevos usan nombres que no chocan con otros (<code>migration-planner</code>, <code>migration-implementer</code>, <code>rule-tester</code>). Además, el instalador guarda la lista de lo que instaló (<code>.spec-archaeologist/installed.json</code>), y <code>--force</code> solo sobrescribe esos archivos. En instalaciones anteriores a esa lista, nunca toca un archivo versionado en git. Hay una prueba nueva (23 en total). Lección para la presentación: un plugin que se instala en el repositorio de otro equipo convive con su configuración de agentes.</td></tr>
+      <tr><td>Destino de la migración</td><td>Angular 22.3.2, la última estable (verificada con <code>npm view</code>), con componentes standalone y signals. Usa <code>@supabase/supabase-js</code> contra el mismo Supabase local: el backend no cambia, solo el frontend. Va en <code>apps/angular</code>.</td></tr>
+      <tr><td>En modo sin interfaz (<code>measure.sh</code>) nadie puede aprobar el plan</td><td>El piloto corre en dos pasadas. La primera termina al presentar el plan; se revisa <code>plan.json</code>. La segunda retoma con <code>AUTO=yes</code> e implementa. La skill retoma desde lo que está en disco.</td></tr>
+      <tr><td>Primera pasada del piloto (USD 1,47): el análisis de impacto y el descubrimiento de pruebas funcionaron, y el tester armó la base en <code>rule-tests/</code>. Pero el <em>harness</em> propio de Atomic CRM (hook <code>bash-guard.mjs</code>) bloquea <code>npx playwright test</code> para cualquier agente. El tester no escribió pruebas que no podía comprobar y la skill se detuvo</td><td>Es el segundo choque entre dos harness en el mismo repositorio. El plugin ahora busca las políticas del repositorio sobre pruebas (hooks y reglas de agentes) y las anota en <code>tests.json</code>. Nunca rodea un guard: lo nombra y pide una excepción explícita. En el workspace, el usuario sacó <code>"e2e"</code> de <code>validation.extraForbidden</code> en <code>harness.config.json</code>, que es el ajuste que documenta el propio guard.</td></tr>
+      <tr><td>El tester encontró que los fixtures e2e del repositorio vacían toda la base, y que la regla R-TASKS-17 necesita las edge functions, que no se estaban sirviendo</td><td>Las pruebas de reglas tienen sus propios fixtures: cada prueba crea y limpia sus datos. El agente debe levantar las edge functions antes de probar.</td></tr>
+      <tr><td>Segunda pasada (USD 0,44) lanzada sin argumentos ni <code>SA_TOOLS</code>: la skill pidió el módulo y el stack, y no hizo nada</td><td>Costo de operación, no del plugin. Para relanzar se usa un solo comando con las variables exportadas.</td></tr>
+      <tr><td>Tercera pasada (USD 1,18): la revisión previa nueva instaló el navegador y levantó Vite, y las 8 pruebas de base de datos pasan sobre React. Las de UI se frenaron en los permisos de Claude Code: <code>BASE_URL=… npx playwright test</code> no coincide con el permiso <code>Bash(npx:*)</code></td><td>El tester ahora escribe un archivo de configuración por versión y comandos sin variables delante (<code>npx playwright test -c rule-tests/react.config.ts</code>). Lección: cada requisito que aparece a mitad de una corrida sin interfaz cuesta una corrida completa. Hasta aquí, el paso 2 lleva USD 4,56 en cuatro pasadas.</td></tr>
+      <tr><td>Cuarta pasada (USD 9,05, la más cara del piloto): con el navegador instalado y los comandos ya permitidos, empezaron a pasar las pruebas de UI sobre React (13 de las 16 primeras). Pero el Mac se durmió a mitad de la corrida, Vite murió y tres pruebas quedaron colgadas unos 15 minutos cada una. El agente principal relanzó Vite y retomó el tester, y la corrida terminó sin el informe ni el plan</td><td><code>scripts/measure.sh</code> ahora envuelve la corrida en <code>caffeinate -i</code> en macOS para que el equipo no se duerma. Lección: en una corrida sin interfaz, los fallos del entorno (sueño, servidores caídos) también se pagan, y caro, porque el agente sigue gastando mientras espera. Hasta aquí, el paso 2 lleva unos USD 13,7 en cinco pasadas.</td></tr>
+      <tr><td>Pasada del plan (USD 4,93, 23 turnos, 57 min): las pruebas de reglas pasan sobre React y el <code>migration-planner</code> escribió <code>plan.json</code> con 15 pasos. Dejó dos preguntas abiertas: la regla R-TASKS-01 dice que la fecha de vencimiento es obligatoria, pero el original nunca rechaza una fecha borrada; y Angular 22.3 pide Node ^22.22.3 o ^24.15.0, con v22.12.0 activo</td><td>El usuario decidió copiar el comportamiento del original. R-TASKS-01 queda <code>adjusted</code> en <code>rules.json</code> (la fecha siempre tiene valor; por defecto, el momento en que se abre el formulario) y el <code>rule-tester</code> convierte la prueba en <code>fixme</code> en una prueba de paridad. Se instaló Node 24.23.0 con nvm, sin cambiar la versión por defecto; la segunda pasada corre con Node 24 primero en el PATH. Lección: el planificador hizo bien en no decidir por su cuenta un cambio de comportamiento.</td></tr>
+      <tr><td>Implementación y verificación: los pasos 1–13 los hizo el <code>migration-implementer</code> (Haiku) sin bloqueos. Las paradas vinieron todas del entorno: Supabase local «atascado» porque Docker (4 CPU, 3,8 GB) estaba saturado por contenedores de otros proyectos; el puerto 4200 ocupado por otra app; un comando de prueba con una variable delante que no calzaba con los permisos; y el servidor de Angular cerrado a los 10 minutos por el límite de los procesos en segundo plano de una sesión sin interfaz</td><td>Se detuvieron los otros contenedores, la configuración de pruebas de Angular apunta a <code>localhost:4200</code> y el usuario mantiene el servidor en otra terminal. Resultado de la pasada de verificación (USD 2,49, 1 % de cuota semanal): <strong>21/21 reglas preservadas</strong>, 47 pruebas pasan y 1 se omite por diseño, sin cambios en <code>src/</code> ni <code>supabase/</code> y sin tocar el código Angular en el paso 14. El verificador dejó cuatro diferencias que ninguna prueba detecta (R-TASKS-01, 07, 09 y 14). Mejora pendiente para el plugin: la skill debe pedir que los servidores de desarrollo corran fuera de la sesión sin interfaz. Lección: en una migración dirigida por agentes, lo difícil no fue el código sino el entorno.</td></tr>
+    </tbody>
+  </table></div>
+
+</main>
+</body>
+</html>

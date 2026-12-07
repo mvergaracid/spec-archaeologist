@@ -1,0 +1,13 @@
+{
+  "name": "spec-archaeologist",
+  "owner": {
+    "name": "Mauricio Vergara Cid"
+  },
+  "plugins": [
+    {
+      "name": "spec-archaeologist",
+      "source": "./plugin",
+      "description": "Onboarding and safe migration of systems without a specification: business rules with evidence, UML and rule-based verification."
+    }
+  ]
+}

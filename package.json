@@ -1,0 +1,32 @@
+{
+  "name": "spec-archaeologist",
+  "version": "0.1.0",
+  "description": "Onboarding and safe migration of systems without a specification: business rules with evidence, UML and rule-based verification. For Claude Code and GitHub Copilot.",
+  "type": "module",
+  "bin": {
+    "spec-archaeologist": "bin/cli.mjs"
+  },
+  "files": [
+    "LICENSE",
+    "bin",
+    "plugin"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "claude-code",
+    "github-copilot",
+    "agent-skills",
+    "onboarding",
+    "business-rules",
+    "uml",
+    "migration",
+    "cognitive-debt"
+  ],
+  "author": "Mauricio Vergara Cid",
+  "license": "MIT"
+}

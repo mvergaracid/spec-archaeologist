@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>spec-archaeologist · Documentación</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <nav>
+    <a class="brand" href="index.html">spec-archaeologist</a>
+    <a href="index.html" aria-current="page">Inicio</a>
+    <a href="01-analisis.html">Análisis</a>
+    <a href="02-eleccion-del-caso.html">Elección del caso</a>
+    <a href="03-plan.html">Plan</a>
+    <a href="04-bitacora.html">Bitácora</a>
+  </nav>
+</header>
+<main>
+  <h1>spec-archaeologist</h1>
+  <p class="lede">Un plugin de Claude Code para que un ingeniero recién llegado entienda un sistema sin especificación y lo migre sin romper sus reglas de negocio.</p>
+
+  <blockquote><p>Llegas a un equipo. Te entregan un sistema que no conoces, sin especificación y construido en buena parte por agentes. La misión: migrar su frontend de React a Angular <strong>sin romper nada</strong>.</p></blockquote>
+
+  <h2>Qué hace</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>1 · Entender antes de tocar</h3>
+      <p>Mapa de módulos, glosario, reglas de negocio con evidencia <code>archivo:línea</code>, diagramas UML y un cuestionario para medir cuánto entiendes antes y después.</p>
+    </div>
+    <div class="card">
+      <h3>2 · Migrar sin romper</h3>
+      <p>Antes de cada módulo, qué reglas toca. Después, una matriz regla → React → Angular → prueba, y hooks que bloquean si una regla se rompe.</p>
+    </div>
+    <div class="card">
+      <h3>3 · Medir el costo</h3>
+      <p>Tokens y USD por fase, subagente y modelo, comparados con la misma ejecución en GitHub Copilot.</p>
+    </div>
+  </div>
+
+  <h2>Documentos</h2>
+  <div class="cards">
+    <a class="card" href="01-analisis.html">
+      <h3>01 · Análisis</h3>
+      <p>Qué es la deuda cognitiva, qué dice la investigación de 2026 y qué piezas de Claude Code usamos.</p>
+    </a>
+    <a class="card" href="02-eleccion-del-caso.html">
+      <h3>02 · Elección del caso</h3>
+      <p>Twenty, RealWorld y Atomic CRM comparados, la decisión y el tamaño medido del sistema.</p>
+    </a>
+    <a class="card" href="04-bitacora.html">
+      <h3>04 · Bitácora</h3>
+      <p>Las decisiones del proyecto en orden, con su motivo. Materia prima para la presentación final.</p>
+    </a>
+    <a class="card" href="03-plan.html">
+      <h3>03 · Plan</h3>
+      <p>El flujo, los componentes del plugin, las métricas y las fases del trabajo.</p>
+    </a>
+  </div>
+
+  <h2>Estado</h2>
+  <p>Versión 0.1: análisis, plugin, instalador para Claude Code y GitHub Copilot, comando de costos y 17 pruebas automáticas. El caso de estudio está preparado como un usuario real; falta la primera ejecución del onboarding.</p>
+</main>
+<footer>spec-archaeologist · MIT · Caso de estudio: Atomic CRM © Marmelab (MIT)</footer>
+</body>
+</html>
