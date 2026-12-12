@@ -132,6 +132,13 @@ test("validate-outputs: traceability requires a test to mark a rule preserved an
   assert.equal(check([{ ...ok, status: "untested", test: null }]).code, 2);
   assert.equal(check([{ ...ok, status: "untested", test: null, reason: "No e2e setup yet" }]).code, 0);
   assert.equal(check([{ ...ok, migrated: [], reason: "Enforced by a database trigger" }]).code, 0);
+  const scoped = { ...ok, status: "out_of_scope", migrated: [], reason: "Demo mode is not part of the target stack" };
+  const noDecision = check([scoped]);
+  assert.equal(noDecision.code, 2);
+  assert.match(noDecision.stderr, /user decision/);
+  assert.equal(check([{ ...scoped, decision: { by: "agent", date: "2026-12-11" } }]).code, 2);
+  assert.equal(check([{ ...scoped, decision: { by: "user", date: "2026-12-11" } }]).code, 0);
+  assert.equal(check([{ ...scoped, reason: undefined, decision: { by: "user", date: "2026-12-11" } }]).code, 2);
 });
 
 test("validate-outputs: plan steps need instructions, a known status and catalog rules (Copilot input)", () => {
