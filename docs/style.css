@@ -87,3 +87,33 @@ ul.check { list-style: none; padding-left: 0; }
 ul.check li::before { content: "☐ "; color: var(--muted); }
 ul.check li.done::before { content: "☑ "; color: var(--ok); }
 footer { max-width: 980px; margin: 0 auto; padding: 1.5rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+
+/* Charts (decision log). Categorical slots 1–2 from the validated reference palette; grades reuse status inks. */
+:root {
+  --viz-1: #257de0; --viz-2: #f47230;
+  --viz-ok: #1a7f37; --viz-warn: #d4a72c; --viz-err: #cf222e; --viz-none: #c4c9cf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --viz-1: #338ced; --viz-2: #e76624;
+    --viz-ok: #2ea043; --viz-warn: #d4a72c; --viz-err: #e5534b; --viz-none: #5b636d;
+  }
+}
+.viz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1rem; margin: 1rem 0; }
+.viz { margin: 0; padding: 1rem 1.1rem 0.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.viz figcaption { display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.5rem; }
+.viz figcaption span { color: var(--muted); font-size: 0.85rem; }
+.viz svg { width: 100%; height: auto; display: block; overflow: visible; }
+.viz svg text { font-size: 16px; fill: var(--text); font-variant-numeric: tabular-nums; }
+.viz svg .cat { font-family: var(--mono); fill: var(--muted); }
+.viz svg .note { fill: var(--muted); font-style: italic; }
+.viz svg .in { font-weight: 600; fill: #1f2328; }
+.viz svg .in.on-dark { fill: #ffffff; }
+.viz svg .axis { stroke: var(--border); stroke-width: 1; }
+.viz svg .hit { fill: transparent; }
+.viz svg .mark { cursor: default; }
+.viz svg .mark:hover path { opacity: 0.8; }
+.viz-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; list-style: none; padding: 0; margin: 0 0 0.6rem; font-size: 0.85rem; color: var(--muted); }
+.viz-legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.4rem; vertical-align: -1px; }
+.viz-table { margin: 0.5rem 0 1.5rem; }
+.viz-table summary { cursor: pointer; color: var(--accent); }
