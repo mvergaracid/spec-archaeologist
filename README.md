@@ -75,6 +75,8 @@ Para ver cuánto lleva gastado (Claude Code): `npx spec-archaeologist costs`.
 [Atomic CRM](https://github.com/marmelab/atomic-crm) (MIT, React 19 + Supabase), migrado a Angular.
 Por qué este caso: [docs/02-eleccion-del-caso.html](docs/02-eleccion-del-caso.html).
 
+**Repositorio del caso:** [mvergaracid/atomic-crm-migration](https://github.com/mvergaracid/atomic-crm-migration) (rama `angular-migration`), con el código migrado, las reglas, las pruebas, los informes y las métricas de costo.
+
 El caso se trabaja **como lo haría cualquier usuario**: en un repositorio aparte (Atomic CRM clonado en
 el commit `3db4d5b`) donde el plugin se instaló con `npx`:
 

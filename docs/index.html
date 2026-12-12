@@ -49,18 +49,38 @@
       <h3>02 · Elección del caso</h3>
       <p>Twenty, RealWorld y Atomic CRM comparados, la decisión y el tamaño medido del sistema.</p>
     </a>
-    <a class="card" href="04-bitacora.html">
-      <h3>04 · Bitácora</h3>
-      <p>Las decisiones del proyecto en orden, con su motivo. Materia prima para la presentación final.</p>
-    </a>
     <a class="card" href="03-plan.html">
       <h3>03 · Plan</h3>
       <p>El flujo, los componentes del plugin, las métricas y las fases del trabajo.</p>
     </a>
+    <a class="card" href="04-bitacora.html">
+      <h3>04 · Bitácora</h3>
+      <p>Las decisiones del proyecto en orden, con su motivo. Cada fase, hallazgo, costo y lección de la migración: el relato completo de la experiencia.</p>
+    </a>
   </div>
 
+  <h2>Resultados del caso</h2>
+  <p>Atomic CRM (React 19 + Supabase) migrado a Angular 22 módulo por módulo, con agentes dirigidos y revisados con criterio humano. El caso vive en su propio repositorio, <a href="https://github.com/mvergaracid/atomic-crm-migration">mvergaracid/atomic-crm-migration</a> (rama <code>angular-migration</code>), donde el plugin se instaló con <code>npx</code> como lo haría cualquier usuario.</p>
+  <div class="table"><table>
+    <thead><tr><th>Módulo</th><th class="num">Reglas</th><th>Onboarding</th><th>Migración</th><th>Costo (USD equivalentes de API)</th></tr></thead>
+    <tbody>
+      <tr><td>tasks</td><td class="num">21</td><td>hecho</td><td>21/21 reglas preservadas</td><td>~3,9 onboarding + ~21 migración</td></tr>
+      <tr><td>deals</td><td class="num">88</td><td>hecho</td><td>83/83 en alcance preservadas; 5 del modo demo, fuera de alcance por decisión del usuario</td><td>~10,2 onboarding + ~25,2 migración</td></tr>
+      <tr><td>contacts</td><td class="num">73</td><td>hecho</td><td>pendiente</td><td>~8,9 onboarding</td></tr>
+    </tbody>
+  </table></div>
+  <p>Las pruebas por regla, contra el Postgres real, encontraron un bug del original que sus propias pruebas no cubrían: al fusionar contactos, los deals conservan el contacto eliminado. Detalle en la <a href="04-bitacora.html">bitácora</a>, fase 5.</p>
+  <p>Lo que produjeron los agentes, publicado como páginas en <a href="https://mvergaracid.github.io/atomic-crm-migration/">mvergaracid.github.io/atomic-crm-migration/</a> (fuente: <a href="https://github.com/mvergaracid/atomic-crm-migration/tree/angular-migration/archaeology"><code>archaeology/</code></a>):</p>
+  <ul>
+    <li><strong>Reglas y trazabilidad:</strong> <a href="https://mvergaracid.github.io/atomic-crm-migration/rules.json"><code>rules.json</code></a> (cada regla con evidencia, confianza y verificación) y <a href="https://mvergaracid.github.io/atomic-crm-migration/traceability.json"><code>traceability.json</code></a> (regla → React → Angular → prueba).</li>
+    <li><strong>Onboarding:</strong> <a href="https://mvergaracid.github.io/atomic-crm-migration/index.html"><code>index.html</code></a> (resumen, sorpresas, reglas confundibles, quién calcula qué), <a href="https://mvergaracid.github.io/atomic-crm-migration/glossary.html"><code>glossary.html</code></a> y los diagramas de <code>uml/</code>.</li>
+    <li><strong>Informes de migración:</strong> <a href="https://mvergaracid.github.io/atomic-crm-migration/migration-tasks.html"><code>migration-tasks.html</code></a> y <a href="https://mvergaracid.github.io/atomic-crm-migration/migration-deals.html"><code>migration-deals.html</code></a>.</li>
+    <li><strong>Comprensión antes y después:</strong> <a href="https://mvergaracid.github.io/atomic-crm-migration/understanding-tasks.html"><code>understanding-tasks.html</code></a>, <a href="https://mvergaracid.github.io/atomic-crm-migration/understanding-deals.html"><code>understanding-deals.html</code></a> y <a href="https://mvergaracid.github.io/atomic-crm-migration/understanding-contacts.html"><code>understanding-contacts.html</code></a>.</li>
+    <li><strong>Costos:</strong> <a href="https://github.com/mvergaracid/atomic-crm-migration/tree/angular-migration/metrics"><code>metrics/runs.jsonl</code> y <code>metrics/costs.jsonl</code></a>, por corrida, agente y modelo.</li>
+  </ul>
+
   <h2>Estado</h2>
-  <p>Versión 0.1: análisis, plugin, instalador para Claude Code y GitHub Copilot, comando de costos y 17 pruebas automáticas. El caso de estudio está preparado como un usuario real; falta la primera ejecución del onboarding.</p>
+  <p>Versión 0.1: plugin, instalador para Claude Code y GitHub Copilot, comando de costos y 23 pruebas automáticas. Siguen la migración de contacts y, después, un artículo con los resultados.</p>
 </main>
 <footer>spec-archaeologist · MIT · Caso de estudio: Atomic CRM © Marmelab (MIT)</footer>
 </body>
