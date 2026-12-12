@@ -22,6 +22,8 @@ const verif = Object.fromEntries(modules.map(m => [m, {
 }]));
 const quiz = Object.fromEntries(modules.map(m => [m, JSON.parse(readFileSync(`${ws}/archaeology/questionnaire-after-${m}.json`, "utf8")).summary]));
 
+// Light-mode colors, used if docs/style.css has not loaded (e.g. an old cached copy).
+const FALLBACK = { 1: "#257de0", 2: "#f47230", ok: "#1a7f37", warn: "#d4a72c", err: "#cf222e", none: "#c4c9cf" };
 const fmt = (v, d = 2) => v.toLocaleString("es-CL", { minimumFractionDigits: d, maximumFractionDigits: d });
 const usd = v => `USD ${fmt(v)}`;
 const W = 640, LABEL = 92, RIGHT = 120, PLOT = W - LABEL - RIGHT;
@@ -45,8 +47,8 @@ function grouped(id, title, desc, data, series, valueFmt) {
       }
       const w = Math.max(x(v), 2);
       g += `<g class="mark"><title>${m} · ${s.label}: ${valueFmt(v)}</title>` +
-        `<rect x="${LABEL}" y="${y - 3}" width="${PLOT + RIGHT}" height="${barH + 6}" class="hit"/>` +
-        `<path d="M${LABEL},${y} h${w - 4} a4,4 0 0 1 4,4 v${barH - 8} a4,4 0 0 1 -4,4 h${-(w - 4)} z" fill="var(--viz-${s.slot})"/>` +
+        `<rect x="${LABEL}" y="${y - 3}" width="${PLOT + RIGHT}" height="${barH + 6}" class="hit" fill="transparent"/>` +
+        `<path d="M${LABEL},${y} h${w - 4} a4,4 0 0 1 4,4 v${barH - 8} a4,4 0 0 1 -4,4 h${-(w - 4)} z" style="fill:var(--viz-${s.slot}, ${FALLBACK[s.slot]})"/>` +
         `<text class="val" x="${LABEL + w + 6}" y="${y + barH / 2}" dominant-baseline="central">${valueFmt(v)}</text></g>`;
     });
   });
@@ -75,7 +77,7 @@ function stacked(id, title, desc, data, parts, extra) {
         ? `M${x0},${y} h${pw - 4} a4,4 0 0 1 4,4 v${barH - 8} a4,4 0 0 1 -4,4 h${-(pw - 4)} z`
         : `M${x0},${y} h${pw} v${barH} h${-pw} z`;
       g += `<g class="mark"><title>${m} · ${p.label}: ${v} de ${total} (${Math.round(v / total * 100)} %)</title>` +
-        `<path d="${d}" fill="var(--viz-${p.slot})"/>` +
+        `<path d="${d}" style="fill:var(--viz-${p.slot}, ${FALLBACK[p.slot]})"/>` +
         (w > 26 ? `<text class="in ${p.ink || ""}" x="${x0 + pw / 2}" y="${y + barH / 2}" text-anchor="middle" dominant-baseline="central">${v}</text>` : "") + `</g>`;
       x0 += w;
     });
@@ -84,7 +86,7 @@ function stacked(id, title, desc, data, parts, extra) {
   return figure(id, title, desc, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${id}-t"><title id="${id}-t">${title}</title>${g}</svg>`, legend(parts));
 }
 
-const legend = items => `<ul class="viz-legend">${items.map(s => `<li><span class="swatch" style="background:var(--viz-${s.slot})"></span>${s.label}</li>`).join("")}</ul>`;
+const legend = items => `<ul class="viz-legend">${items.map(s => `<li><span class="swatch" style="background:var(--viz-${s.slot}, ${FALLBACK[s.slot]})"></span>${s.label}</li>`).join("")}</ul>`;
 const figure = (id, title, desc, svg, leg) => `<figure class="viz" id="${id}"><figcaption><strong>${title}</strong><span>${desc}</span></figcaption>${leg}${svg}</figure>`;
 
 const stages = [{ key: "onboarding", label: "Onboarding", slot: "1" }, { key: "migration", label: "Migración", slot: "2" }];
