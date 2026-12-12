@@ -1,5 +1,7 @@
 # spec-archaeologist
 
+[English](README.en.md) · **Español**
+
 > Llegas a un equipo. Te entregan un sistema que no conoces, sin especificación y construido en buena
 > parte por agentes. La misión: migrar su frontend de React a Angular **sin romper nada**.
 
@@ -33,6 +35,9 @@ npx spec-archaeologist init --tool copilot --reference apps/web-react --output d
 
 Todo queda en `.spec-archaeologist.json`. Opciones: `npx spec-archaeologist --help`.
 
+> El paquete aún no está publicado en npm. Mientras tanto: `npm pack` en este repositorio y, en tu
+> proyecto, `npx --package=<ruta>/spec-archaeologist-0.1.0.tgz spec-archaeologist init ...`.
+
 En Claude Code también se puede instalar como plugin, sin npm:
 
 ```
@@ -43,7 +48,10 @@ En Claude Code también se puede instalar como plugin, sin npm:
 ## Uso
 
 Abre tu herramienta en el proyecto y pide el onboarding: `/onboarding` o *"soy nuevo en este proyecto,
-ayúdame a entenderlo antes de migrarlo"*.
+ayúdame a entenderlo antes de migrarlo"*. Se puede ir módulo por módulo: `/onboarding MODULES=tasks`.
+
+Con las reglas verificadas, migra un módulo: `/migrate tasks`. El flujo escribe una prueba por regla
+contra el original, planifica, implementa y verifica la matriz de trazabilidad.
 
 ## Cómo funciona
 
@@ -53,7 +61,13 @@ ayúdame a entenderlo antes de migrarlo"*.
 | `archaeologist` | Sonnet | Reglas explícitas e implícitas con evidencia |
 | `verifier` | Opus | Revisión crítica de reglas y de módulos migrados |
 | `diagrammer` | Sonnet | UML en Mermaid (clases, estados, secuencia), siempre con líneas rectas |
-| Hooks | — | Referencia de solo lectura, validación de salidas, evidencia obligatoria, registro de costos |
+| `rule-tester` | Sonnet | Una prueba por regla, escrita y ejecutada primero contra el original |
+| `migration-planner` | Opus | Plan de migración paso a paso, con cada regla ubicada |
+| `migration-implementer` | Haiku | Implementa los pasos del plan en el destino |
+| Hooks | — | Referencia de solo lectura, validación de salidas y trazabilidad, evidencia obligatoria, registro de costos |
+
+Una regla solo sale del alcance de la migración (`out_of_scope`) con una decisión registrada del usuario;
+un agente puede proponerlo, no decidirlo.
 
 Para ver cuánto lleva gastado (Claude Code): `npx spec-archaeologist costs`.
 
@@ -91,8 +105,17 @@ Está en HTML: abre [docs/index.html](docs/index.html) en el navegador.
 - [04 · Bitácora](docs/04-bitacora.html)
 
 ## Estado
-v0.1: análisis, plugin, instalador para Claude Code y Copilot, comando de costos y 17 pruebas
-automáticas. Caso de estudio preparado. Pendiente: primera ejecución del onboarding y resultados.
+v0.1: plugin, instalador para Claude Code y Copilot, comando de costos y 23 pruebas automáticas.
+Resultados del caso de estudio (detalle en la [bitácora](docs/04-bitacora.html)):
+
+| Módulo | Reglas | Onboarding | Migración |
+|---|---|---|---|
+| tasks | 21 | hecho | 21/21 reglas preservadas |
+| deals | 88 | hecho | 83/83 en alcance preservadas (5 del modo demo, fuera de alcance por decisión del usuario) |
+| contacts | 73 | hecho | pendiente |
+
+Las pruebas por regla encontraron un bug real en el original: al fusionar contactos, los deals conservan
+el contacto eliminado (la Edge Function compara `bigint[]` que llegan como texto con un número).
 
 **TODO:** un CLI que ejecute el onboarding por sí mismo con el Claude Agent SDK, para CI.
 
